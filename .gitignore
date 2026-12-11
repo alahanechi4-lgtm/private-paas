@@ -1,0 +1,4 @@
+env.sh
+db.json
+deployments/
+__pycache__/
