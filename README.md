@@ -1,7 +1,22 @@
-# Private PaaS (Proxmox, Terraform, Flask)
-Deploy a web app from a GitHub repository into an LXC container or VM.
+# Mon projet PaaS (PFE GLSI)
 
-    bash setup.sh   # once, on the Proxmox node pve1
-    bash start.sh   # then open http://192.168.1.50:5000
+C’est une petite plateforme que j’utilise pour mettre en ligne un site à partir d’un lien GitHub. Elle tourne sur Proxmox.
 
-Frameworks: static, Flask, Django, Node.js, Laravel. VM mode needs a cloud-init template (set VM_TEMPLATE_ID).
+Je remplis un formulaire, Terraform crée un conteneur, puis des scripts installent ce qu’il faut et lancent le site.
+
+## Fichiers
+- `app.py` : le serveur Flask
+- `templates/` : la page web
+- `terraform/` : la création des machines
+- `scripts/` : l’installation sur la machine
+
+## Pour lancer (sur pve1)
+```
+bash setup.sh   # la première fois
+bash start.sh
+```
+Puis ouvrir http://192.168.1.50:5000
+
+## Ce que j’ai testé
+Site statique, application Flask et suppression.
+Je n’ai pas encore testé Django, Node.js, Laravel et les machines virtuelles.
