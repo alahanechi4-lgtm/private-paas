@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Private PaaS</title>
+<style>:root{color-scheme:light dark}body{font-family:sans-serif;max-width:760px;margin:auto;padding:16px}input,select,button{padding:8px;margin:4px 0;font:inherit}form input,form select{width:100%;box-sizing:border-box}.card{border:1px solid #888;border-radius:8px;padding:12px;margin:10px 0}pre{overflow:auto;max-height:300px;font-size:12px}</style></head><body>
+<h1>Private PaaS</h1>
+<form id="f"><input name="name" placeholder="App name (ex: mysite)" required>
+<select name="machine_type"><option value="lxc">LXC container</option><option value="vm">Virtual machine</option></select>
+<select name="framework"><option value="static">Static site</option><option value="flask">Flask</option><option value="django">Django</option><option value="nodejs">Node.js</option><option value="laravel">Laravel</option></select>
+<input name="repo" placeholder="https://github.com/user/project" required>
+<input name="branch" value="main">
+<select name="size"><option>small</option><option>medium</option><option>large</option></select>
+<button>Deploy</button> <span id="msg"></span></form>
+<h2>Applications</h2><div id="list"></div><pre id="log"></pre>
+<script>
+const $=i=>document.getElementById(i);let cur=null;
+$('f').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/deploy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});const j=await r.json();$('msg').textContent=j.error||'Started';if(j.id)cur=j.id;refresh()};
+function btn(t,fn){const b=document.createElement('button');b.textContent=t;b.onclick=fn;return b}
+async function refresh(){const l=await(await fetch('/api/deployments')).json();$('list').replaceChildren(...l.map(d=>{const c=document.createElement('div');c.className='card';c.append(`${d.name} | ${d.framework} | ${d.machine_type} | ${d.status} | `);const a=document.createElement('a');a.href=a.textContent='http://'+d.ip;a.target='_blank';c.append(a,' ',btn('Logs',()=>{cur=d.id;refresh()}),' ',btn('Delete',async()=>{if(confirm('Delete '+d.name+'?')){await fetch('/api/deployments/'+d.id,{method:'DELETE'});cur=d.id;refresh()}}));return c}));
+if(cur){const r=await fetch(`/api/deployments/${cur}/logs`);if(r.ok)$('log').textContent=(await r.json()).log}}
+refresh();setInterval(refresh,3000);
+</script></body></html>
